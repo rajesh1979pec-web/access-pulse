@@ -133,6 +133,7 @@ async function searchNearby(lat, lon) {
   $("#mapStatus").textContent =
     `Found ${lastPlaces.length} mapped results. Access details may be incomplete.`;
 }
+function renderPlaces(){
 $("#resultSummary").textContent=`${lastPlaces.length} results from OpenStreetMap`;$("#placeResults").innerHTML=lastPlaces.length?lastPlaces.slice(0,70).map((p,i)=>`<article class="place-item"><strong>${escapeHTML(p.name)}</strong><small>${escapeHTML(p.type)} · Wheelchair access: ${escapeHTML(p.wheelchair)}</small><br><button class="button secondary small-button" data-place-index="${i}">Show on map</button></article>`).join(""):'<p class="empty">No matching places found. Try another category or a different location.</p>'}
 $("#placeResults").addEventListener("click",e=>{const b=e.target.closest("[data-place-index]");if(!b)return;const p=lastPlaces[Number(b.dataset.placeIndex)];map.setView([p.lat,p.lon],17);L.popup().setLatLng([p.lat,p.lon]).setContent(escapeHTML(p.name)).openOn(map)});
 $("#filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;$$(".filter").forEach(x=>x.classList.toggle("active",x===b));activeFilter=b.dataset.filter;if(currentCenter)searchNearby(...currentCenter);else toast("Choose a location or search for a city first.")});
