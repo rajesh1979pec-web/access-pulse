@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14243b">
+<title>ACCESS PULSE | Accessibility for Everyone</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" aria-label="Access Pulse home"><span class="brand-mark">AP</span><span>ACCESS <b>PULSE</b><small>ACCESSIBILITY FOR EVERYONE</small></span></a>
+  <div class="top-actions"><label class="language-label" for="language">Language</label><select id="language" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="pa">ਪੰਜਾਬੀ</option><option value="bn">বাংলা</option><option value="ta">தமிழ்</option><option value="te">తెలుగు</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="ar">العربية</option></select><button class="menu-button" id="menuButton" aria-label="Open menu">☰</button></div>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <p class="nav-caption">WORKSPACE</p>
+  <button class="nav-link active" data-page="dashboard"><span class="nav-icon">▦</span><span data-i18n="overview">Overview</span></button>
+  <button class="nav-link" data-page="discover"><span class="nav-icon">⌖</span><span data-i18n="discover">Discover places</span></button>
+  <button class="nav-link" data-page="assistant"><span class="nav-icon">◉</span><span data-i18n="assistant">Voice assistant</span></button>
+  <button class="nav-link" data-page="report"><span class="nav-icon">＋</span><span data-i18n="report">Report a barrier</span></button>
+  <button class="nav-link" data-page="profile"><span class="nav-icon">◎</span><span data-i18n="profile">My accessibility</span></button>
+  <button class="nav-link" data-page="business"><span class="nav-icon">▤</span><span data-i18n="business">Venue checklist</span></button>
+  <div class="sidebar-note"><strong>Designed for inclusion</strong><p>Useful information. Clear choices. More accessible journeys.</p></div>
+</aside>
+<main class="main">
+<section class="page active" id="dashboard">
+  <div class="hero"><div><p class="eyebrow">ACCESSIBILITY • COMMUNITY • INCLUSION</p><h1 data-i18n="heroTitle">A more accessible world starts with better information.</h1><p data-i18n="heroText">Discover places, identify access barriers and personalise your experience.</p><button class="button button-light" data-open="discover" data-i18n="exploreNow">Explore places</button></div><div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-symbol">A</div></div></div>
+  <div class="stats"><article class="stat-card"><span class="stat-icon">⌖</span><div><strong id="statPlaces">—</strong><small>Places in latest search</small></div></article><article class="stat-card"><span class="stat-icon">＋</span><div><strong id="statReports">0</strong><small>My saved reports</small></div></article><article class="stat-card"><span class="stat-icon">◎</span><div><strong id="statPrefs">0</strong><small>Saved preferences</small></div></article><article class="stat-card"><span class="stat-icon">✓</span><div><strong id="statChecklist">0%</strong><small>Venue checklist</small></div></article></div>
+  <div class="section-heading"><div><h2>Quick access</h2><p>Choose a tool to get started.</p></div></div>
+  <div class="action-grid">
+    <button class="action-card" data-open="discover"><span class="action-icon">⌖</span><b>Find accessible places</b><small>Search nearby facilities</small></button>
+    <button class="action-card" data-open="assistant"><span class="action-icon">◉</span><b>Talk to PULSE</b><small>Voice or text assistance</small></button>
+    <button class="action-card" data-open="report"><span class="action-icon">＋</span><b>Report a barrier</b><small>Record an access issue</small></button>
+    <button class="action-card" data-open="profile"><span class="action-icon">◎</span><b>Personalise access</b><small>Set your preferences</small></button>
+  </div>
+  <div class="info-strip"><strong>About ACCESS PULSE</strong><p>ACCESS PULSE is a student project concept that aims to make accessibility information easier to discover and share. Map data may be incomplete; always confirm important access details with the venue.</p></div>
+</section>
+
+<section class="page" id="discover">
+  <div class="page-heading"><div><p class="eyebrow">DISCOVER</p><h1>Accessible places</h1><p>Search a location or use your device location to explore nearby places.</p></div><button class="button" id="locateButton">Use my location</button></div>
+  <div class="map-layout">
+    <div class="panel"><div class="search-row"><input id="placeSearch" placeholder="Enter city, area or landmark" aria-label="Search location"><button class="button" id="searchButton">Search</button></div>
+      <div class="filter-row" id="filters"><button class="filter active" data-filter="all">All places</button><button class="filter" data-filter="health">Healthcare</button><button class="filter" data-filter="toilet">Toilets</button><button class="filter" data-filter="transport">Transport</button><button class="filter" data-filter="parking">Parking</button><button class="filter" data-filter="public">Public spaces</button></div>
+      <div id="map" role="region" aria-label="Map of nearby places"></div><p class="small-note" id="mapStatus">Search a place or choose Use my location. Map requires an internet connection.</p>
+    </div>
+    <div class="panel results-panel"><div class="section-heading compact"><div><h2>Search results</h2><p id="resultSummary">No search yet</p></div></div><div id="placeResults" class="results-list"><p class="empty">Your results will appear here.</p></div></div>
+  </div>
+  <p class="disclaimer">Map and place information comes from OpenStreetMap contributors. Accessibility tags are not always present or verified. Contact the venue before relying on a facility.</p>
+</section>
+
+<section class="page" id="assistant">
+  <div class="page-heading"><div><p class="eyebrow">VOICE & TEXT SUPPORT</p><h1>PULSE assistant</h1><p>Ask how to use ACCESS PULSE. Speech features depend on browser and device support.</p></div></div>
+  <div class="assistant-grid"><div class="assistant-card"><div class="assistant-circle">P</div><h2>How can I help?</h2><p>Press the microphone or type a question below.</p><button class="mic-button" id="micButton" aria-label="Start voice recognition">MIC</button><p id="micStatus" class="small-note" aria-live="polite">Microphone is ready when supported.</p><div class="answer-box" id="answer" aria-live="polite">Example: “How do I report a barrier?”</div></div>
+  <div class="panel"><h2>Ask by text</h2><label class="field-label" for="question">Your question</label><textarea id="question" placeholder="Type your question here..."></textarea><div class="button-row"><button class="button" id="askButton">Ask PULSE</button><button class="button secondary" id="speakButton">Read answer aloud</button></div><p class="small-note">This starter assistant uses built-in help responses. It is not a live AI chatbot.</p></div></div>
+</section>
+
+<section class="page" id="report">
+  <div class="page-heading"><div><p class="eyebrow">COMMUNITY REPORTING</p><h1>Report an accessibility barrier</h1><p>Record a barrier you noticed in a public place.</p></div></div>
+  <div class="two-column"><div class="panel"><h2>New report</h2><form id="reportForm"><label class="field-label" for="barrierType">Type of barrier</label><select id="barrierType"><option>Missing ramp</option><option>Lift not working</option><option>Blocked pathway</option><option>Inaccessible toilet</option><option>Missing tactile paving</option><option>Unclear signage</option><option>Other</option></select><label class="field-label" for="venueName">Place or venue name</label><input id="venueName" required maxlength="100" placeholder="e.g. Community centre"><label class="field-label" for="venueAddress">Area or address</label><input id="venueAddress" required maxlength="180" placeholder="Area, city"><label class="field-label" for="barrierDetails">Description</label><textarea id="barrierDetails" required maxlength="1000" placeholder="Describe the access issue clearly."></textarea><button class="button" type="submit">Save report</button></form></div>
+  <div class="panel"><div class="section-heading compact"><div><h2>My reports</h2><p id="reportSummary">Saved on this device</p></div><button class="button secondary small-button" id="exportReports">Export CSV</button></div><div id="reportList" class="results-list"><p class="empty">No reports saved yet.</p></div></div></div>
+  <p class="disclaimer">In this GitHub-only version, reports are saved in this browser on this device. They are not automatically sent to authorities or visible to other users. See the optional backend setup guide for cloud reporting.</p>
+</section>
+
+<section class="page" id="profile">
+  <div class="page-heading"><div><p class="eyebrow">PERSONAL SETTINGS</p><h1>My accessibility</h1><p>Choose the information and display options that are useful to you.</p></div></div>
+  <div class="two-column"><div class="panel"><h2>Access preferences</h2><div class="check-list" id="preferences"><label><input type="checkbox" value="Step-free and wheelchair access"> Step-free and wheelchair access</label><label><input type="checkbox" value="Accessible toilets"> Accessible toilets</label><label><input type="checkbox" value="Visual assistance"> Visual assistance</label><label><input type="checkbox" value="Hearing assistance"> Hearing assistance</label><label><input type="checkbox" value="Quiet spaces"> Quiet spaces</label><label><input type="checkbox" value="Easy-read information"> Easy-read information</label></div><button class="button" id="savePreferences">Save preferences</button></div>
+  <div class="panel"><h2>Display settings</h2><label class="setting-row">High contrast <input type="checkbox" id="highContrast"></label><label class="setting-row">Larger text <input type="checkbox" id="largeText"></label><label class="setting-row">Reduce motion <input type="checkbox" id="reduceMotion"></label><p class="small-note">Your choices are saved in this browser.</p></div></div>
+</section>
+
+<section class="page" id="business">
+  <div class="page-heading"><div><p class="eyebrow">VENUE SELF-CHECK</p><h1>Accessibility checklist</h1><p>A simple self-assessment for a shop, school, office or public venue.</p></div></div>
+  <div class="two-column"><div class="panel"><h2>Check the facilities</h2><div id="venueChecks" class="check-list"><label><input type="checkbox"> Step-free entrance or suitable ramp</label><label><input type="checkbox"> Clear, unobstructed pathways</label><label><input type="checkbox"> Accessible toilet facilities</label><label><input type="checkbox"> Lift access where needed</label><label><input type="checkbox"> Clear and readable signs</label><label><input type="checkbox"> Staff awareness of accessibility</label><label><input type="checkbox"> Seating or rest area</label><label><input type="checkbox"> Information in accessible formats</label></div><div class="progress-track"><span id="venueProgress"></span></div><p id="venuePercent" class="small-note">0% completed</p><button class="button" id="makeSummary">Create summary</button></div><div class="panel"><h2>Self-assessment summary</h2><div id="venueSummary" class="empty">Complete the checklist and select Create summary.</div><p class="disclaimer">This checklist is not an official accessibility audit or certification. A qualified assessment may be needed.</p></div></div>
+</section>
+<footer class="footer">ACCESS PULSE • Student project • Built for accessibility and inclusion</footer>
+</main></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body></html>
