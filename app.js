@@ -38,8 +38,102 @@ $("#locateButton").addEventListener("click",()=>{if(!navigator.geolocation){toas
 async function geocode(){const q=$("#placeSearch").value.trim();if(!q){toast("Enter a city, area or landmark.");return}$("#mapStatus").textContent="Finding location...";try{const response=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(q));if(!response.ok)throw Error();const data=await response.json();if(!data.length)throw Error();const lat=+data[0].lat,lon=+data[0].lon;currentCenter=[lat,lon];map.setView(currentCenter,14);await searchNearby(lat,lon)}catch{$("#mapStatus").textContent="Location not found or search service unavailable. Try a different search."}}
 $("#searchButton").addEventListener("click",geocode);$("#placeSearch").addEventListener("keydown",e=>{if(e.key==="Enter")geocode()});
 function makeQuery(lat,lon){let clauses=[];const around=`(around:4500,${lat},${lon})`;if(activeFilter==="health")clauses=[`node["amenity"~"hospital|clinic|doctors"]${around};`,`way["amenity"~"hospital|clinic"]${around};`];else if(activeFilter==="toilet")clauses=[`node["amenity"="toilets"]${around};`,`node["toilets:wheelchair"~"yes|designated"]${around};`];else if(activeFilter==="transport")clauses=[`node["public_transport"]${around};`,`node["railway"="station"]${around};`,`node["highway"="bus_stop"]${around};`];else if(activeFilter==="parking")clauses=[`node["amenity"="parking"]${around};`,`way["amenity"="parking"]${around};`];else if(activeFilter==="public")clauses=[`node["amenity"~"library|community_centre|social_facility"]${around};`,`way["amenity"~"library|community_centre"]${around};`];else clauses=[`node["wheelchair"~"yes|limited"]${around};`,`way["wheelchair"~"yes|limited"]${around};`,`node["amenity"~"hospital|clinic|library|community_centre"]${around};`];return `[out:json][timeout:25];(${clauses.join("")});out center 70;`}
-async function searchNearby(lat,lon){$("#placeResults").innerHTML='<p class="empty">Searching nearby places...</p>';let data=null;const query=makeQuery(lat,lon);for(const endpoint of ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter"]){try{const r=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"text/plain"},body:query});if(!r.ok)throw Error();data=await r.json();break}catch{}}if(!data){$("#placeResults").innerHTML='<p class="empty">The map service is temporarily unavailable. Please try again later.</p>';$("#mapStatus").textContent="Search service unavailable.";return}lastPlaces=data.elements.map(el=>{const t=el.tags||{},c=el.center||{};return{name:t.name||t.amenity||t.public_transport||t.railway||"Unnamed place",lat:el.lat??c.lat,lon:el.lon??c.lon,type:t.amenity||t.public_transport||t.railway||"Place",wheelchair:t.wheelchair||"Not specified"}}).filter(p=>p.lat&&p.lon);markerLayer.clearLayers();lastPlaces.forEach(p=>L.marker([p.lat,p.lon]).addTo(markerLayer).bindPopup(`<strong>${escapeHTML(p.name)}</strong><br>Wheelchair access: ${escapeHTML(p.wheelchair)}`));renderPlaces();$("#statPlaces").textContent=lastPlaces.length;$("#mapStatus").textContent=`Found ${lastPlaces.length} mapped results. Access details may be incomplete.`}
-function renderPlaces(){$("#resultSummary").textContent=`${lastPlaces.length} results from OpenStreetMap`;$("#placeResults").innerHTML=lastPlaces.length?lastPlaces.slice(0,70).map((p,i)=>`<article class="place-item"><strong>${escapeHTML(p.name)}</strong><small>${escapeHTML(p.type)} · Wheelchair access: ${escapeHTML(p.wheelchair)}</small><br><button class="button secondary small-button" data-place-index="${i}">Show on map</button></article>`).join(""):'<p class="empty">No matching places found. Try another category or a different location.</p>'}
+
+async function searchNearby(lat, lon) {
+  $("#placeResults").innerHTML =
+    '<p class="empty">Searching nearby places...</p>';
+
+  const query = makeQuery(lat, lon);
+
+  const endpoints = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass.nchc.org.tw/api/interpreter"
+  ];
+
+  let data = null;
+
+  for (const endpoint of endpoints) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
+        },
+        body: "data=" + encodeURIComponent(query),
+        signal: controller.signal
+      });
+
+      if (!response.ok) {
+        throw new Error("Server response: " + response.status);
+      }
+
+      const result = await response.json();
+
+      if (!Array.isArray(result.elements)) {
+        throw new Error("Invalid map data");
+      }
+
+      data = result;
+      break;
+
+    } catch (error) {
+      console.warn("Map server unavailable:", endpoint, error);
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  if (!data) {
+    $("#placeResults").innerHTML =
+      '<p class="empty">Nearby search is temporarily unavailable. The map may still be used. Please try again later.</p>';
+
+    $("#mapStatus").textContent =
+      "Nearby search servers are unavailable. Please try again later.";
+
+    return;
+  }
+
+  lastPlaces = data.elements.map(el => {
+    const tags = el.tags || {};
+    const center = el.center || {};
+
+    return {
+      name: tags.name || tags.amenity ||
+        tags.public_transport || tags.railway || "Unnamed place",
+      lat: el.lat ?? center.lat,
+      lon: el.lon ?? center.lon,
+      type: tags.amenity || tags.public_transport ||
+        tags.railway || "Place",
+      wheelchair: tags.wheelchair || "Not specified"
+    };
+  }).filter(p =>
+    Number.isFinite(Number(p.lat)) &&
+    Number.isFinite(Number(p.lon))
+  );
+
+  markerLayer.clearLayers();
+
+  lastPlaces.forEach(p => {
+    L.marker([p.lat, p.lon])
+      .addTo(markerLayer)
+      .bindPopup(
+        `<strong>${escapeHTML(p.name)}</strong><br>
+        Wheelchair access: ${escapeHTML(p.wheelchair)}`
+      );
+  });
+
+  renderPlaces();
+
+  $("#statPlaces").textContent = lastPlaces.length;
+
+  $("#mapStatus").textContent =
+    `Found ${lastPlaces.length} mapped results. Access details may be incomplete.`;
+}
+$("#resultSummary").textContent=`${lastPlaces.length} results from OpenStreetMap`;$("#placeResults").innerHTML=lastPlaces.length?lastPlaces.slice(0,70).map((p,i)=>`<article class="place-item"><strong>${escapeHTML(p.name)}</strong><small>${escapeHTML(p.type)} · Wheelchair access: ${escapeHTML(p.wheelchair)}</small><br><button class="button secondary small-button" data-place-index="${i}">Show on map</button></article>`).join(""):'<p class="empty">No matching places found. Try another category or a different location.</p>'}
 $("#placeResults").addEventListener("click",e=>{const b=e.target.closest("[data-place-index]");if(!b)return;const p=lastPlaces[Number(b.dataset.placeIndex)];map.setView([p.lat,p.lon],17);L.popup().setLatLng([p.lat,p.lon]).setContent(escapeHTML(p.name)).openOn(map)});
 $("#filters").addEventListener("click",e=>{const b=e.target.closest("[data-filter]");if(!b)return;$$(".filter").forEach(x=>x.classList.toggle("active",x===b));activeFilter=b.dataset.filter;if(currentCenter)searchNearby(...currentCenter);else toast("Choose a location or search for a city first.")});
 
