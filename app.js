@@ -44,12 +44,11 @@ async function searchNearby(lat, lon) {
     '<p class="empty">Searching nearby places...</p>';
 
   const query = makeQuery(lat, lon);
-
-  const endpoints = [
-    "https://overpass-api.de/api/interpreter",
-    "https://overpass.kumi.systems/api/interpreter",
-    "https://overpass.nchc.org.tw/api/interpreter"
-  ];
+const endpoints = [
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.nchc.org.tw/api/interpreter"
+];
 
   let data = null;
 
@@ -88,14 +87,15 @@ async function searchNearby(lat, lon) {
   }
 
   if (!data) {
-    $("#placeResults").innerHTML =
-      '<p class="empty">Nearby search is temporarily unavailable. The map may still be used. Please try again later.</p>';
+  $("#placeResults").innerHTML =
+    '<p class="empty">Nearby search servers are busy or unavailable. Please wait a minute and try again.</p>';
 
-    $("#mapStatus").textContent =
-      "Nearby search servers are unavailable. Please try again later.";
+  $("#mapStatus").textContent =
+    "Search temporarily unavailable. Your map is still accessible.";
 
-    return;
-  }
+  toast("Nearby search is temporarily unavailable.");
+  return;
+}
 
   lastPlaces = data.elements.map(el => {
     const tags = el.tags || {};
